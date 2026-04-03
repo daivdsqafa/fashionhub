@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FashionHub - متجر مثل شي إن</title>
+  <style>
+    body{font-family:Tahoma,Arial,sans-serif;background:#f8f8f8;margin:0;padding:0}
+    .top{background:#fff;border-bottom:1px solid #eee;padding:10px 16px;display:flex;align-items:center;justify-content:space-between}
+    .top a{margin:0 8px;text-decoration:none;color:#333}
+    .hero{background:#fff;padding:16px;text-align:center}
+    .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:16px}
+    .product{background:#fff;padding:10px;border:1px solid #ececec;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+    .product img{width:100%;height:180px;object-fit:cover;border-radius:6px}
+    .btn{display:inline-block;padding:8px 12px;border:none;border-radius:4px;background:#ff6f61;color:#fff;text-align:center;cursor:pointer;font-weight:700}
+    .cart-counter{font-size:13px;color:#ff6f61}
+    .flash{padding:10px;background:#e2f2e0;color:#2a7d2b;margin:0 16px;border-radius:6px;display:none}
+  </style>
+</head>
+<body>
+  <section class="top">
+    <div>
+      <strong>FashionHub</strong>
+    </div>
+    <div>
+      <a href="#" onclick="showLogin()">تسجيل الدخول</a>
+      <a href="#" onclick="showRegister()">تسجيل</a>
+      <a href="admin.html" target="_blank">لوحة المشرف</a>
+    </div>
+    <div>
+      السلة: <span class="cart-counter" id="cartCount">0</span>
+    </div>
+  </section>
+  <section class="hero">
+    <h1>مرحبا بك في متجر أزياء إلكتروني مثل شي إن</h1>
+    <p>تصفح المنتجات، أضف إلى السلة، واطلب الآن</p>
+  </section>
+  <div class="flash" id="flashMsg"></div>
+  <section class="products" id="productList"></section>
+
+  <script>
+    const API_BASE = '/api';
+    let token = localStorage.getItem('fashionhub_token');
+
+    function showMessage(text, isError=false) {
+      const flash = document.getElementById('flashMsg');
+      flash.innerText = text;
+      flash.style.background = isError ? '#ffd6d6' : '#e2f2e0';
+      flash.style.display = 'block';
+      setTimeout(() => flash.style.display='none', 3000);
+    }
+
+    async function loadProducts() {
+      const res = await fetch(`${API_BASE}/products`);
+      const data = await res.json();
+      const container = document.getElementById('productList');
+      container.innerHTML = '';
+      data.items.forEach(product => {
+        const card = document.createElement('div');
+        card.className = 'product';
+        card.innerHTML = `
+          <img src="${product.images[0] || 'https://via.placeholder.com/220'}" alt="${product.name}" />
+          <h3>${product.name}</h3>
+          <p>السعر: $${product.price}</p>
+          <button class="btn" onclick="addToCart('${product.id}')">أضف للسلة</button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updateCartCounter() {
+      const cart = JSON.parse(localStorage.getItem('fashionhub_cart') || '[]');
+      document.getElementById('cartCount').innerText = cart.length;
+    }
+
+    function addToCart(productId) {
+      const cart = JSON.parse(localStorage.getItem('fashionhub_cart') || '[]');
+      cart.push(productId);
+      localStorage.setItem('fashionhub_cart', JSON.stringify(cart));
+      updateCartCounter();
+      showMessage('تم إضافة المنتج للسلة');
+    }
+
+    async function authenticate(endpoint) {
+      const email = prompt('البريد الإلكتروني:');
+      const password = prompt('كلمة المرور:');
+      if (!email || !password) return;
+      const res = await fetch(`${API_BASE}/auth/` + endpoint, {
+        method:'POST',
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify({email,password,name:'عميل'})
+      });
+      const data = await res.json();
+      if (res.ok) {
+        token = data.token;
+        localStorage.setItem('fashionhub_token', token);
+        showMessage('تم تسجيل الدخول بنجاح');
+      } else {
+        showMessage(data.message || 'فشل الدخول', true);
+      }
+    }
+
+    function showLogin() { authenticate('login'); }
+    function showRegister() {
+      const name = prompt('الاسم كامل:');
+      if (!name) return;
+      const email = prompt('البريد الإلكتروني:');
+      const password = prompt('كلمة المرور:');
+      if (!email || !password) return;
+      fetch(`${API_BASE}/auth/register`, {
+        method:'POST',
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify({name,email,password})
+      }).then(r=>r.json()).then(data=>{
+        if (data.token) { token = data.token; localStorage.setItem('fashionhub_token', token); showMessage('تم التسجيل والدخول'); }
+        else showMessage(data.message || 'خطأ في التسجيل', true);
+      });
+    }
+
+    window.onload = () => { updateCartCounter(); loadProducts(); };
+  </script>
+</body>
+</html>

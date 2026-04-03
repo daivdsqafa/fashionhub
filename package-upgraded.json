@@ -1,0 +1,48 @@
+{
+  "name": "fashion-hub-pro",
+  "version": "2.0.0",
+  "description": "Enterprise E-commerce Platform",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "type-check": "tsc --noEmit",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "docker:build": "docker build -t fashion-hub .",
+    "docker:run": "docker run -p 3000:3000 fashion-hub"
+  },
+  "dependencies": {
+    "next": "14.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "@prisma/client": "^5.0.0",
+    "prisma": "^5.0.0",
+    "@tanstack/react-query": "^5.0.0",
+    "zustand": "^4.4.0",
+    "@radix-ui/react-*": "^1.0.0",
+    "tailwindcss": "^3.3.0",
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.0.0",
+    "stripe": "^14.0.0",
+    "nodemailer": "^6.9.0",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.0",
+    "multer": "^1.4.5",
+    "cloudinary": "^1.40.0",
+    "socket.io": "^4.7.0"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.0",
+    "@types/jsonwebtoken": "^9.0.0",
+    "@types/multer": "^1.4.0",
+    "eslint": "^8.0.0",
+    "eslint-config-next": "14.0.0",
+    "prettier": "^3.0.0",
+    "jest": "^29.0.0",
+    "@testing-library/react": "^13.0.0",
+    "docker": "^0.2.0"
+  }
+}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم الأدمن - FashionHub</title>
+  <style>
+    body{font-family:Tahoma,Arial,sans-serif;background:#f2f2f2;margin:0;padding:0}
+    .top{background:#222;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+    .content{padding:16px}
+    .card{background:#fff;padding:14px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:16px}
+    input,textarea,select{width:100%;margin:6px 0;padding:8px;border:1px solid #ccc;border-radius:4px}
+    .btn{background:#007bff;color:#fff;padding:8px 10px;border:none;border-radius:4px;cursor:pointer}
+    table{width:100%;border-collapse:collapse}
+    th,td{border:1px solid #ddd;padding:8px;text-align:center}
+    th{background:#f4f4f4}
+    .message{display:none;padding:8px;border-radius:4px;margin-bottom:8px}
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>لوحة المشرف - FashionHub</div>
+    <button class="btn" onclick="logout()">تسجيل خروج</button>
+  </div>
+  <div class="content">
+    <div class="message" id="adminMessage"></div>
+    <div class="card">
+      <h3>استيراد منتج من رابط (شي إنأو أي متجر)</h3>
+      <input type="text" id="importUrl" placeholder="أدخل رابط المنتج" />
+      <input type="text" id="importCategory" placeholder="الفئة (اختياري)" />
+      <button class="btn" onclick="importProduct()">استيراد</button>
+    </div>
+
+    <div class="card">
+      <h3>إدارة المنتجات</h3>
+      <button class="btn" onclick="loadProducts()">تحميل المنتجات</button>
+      <table><thead><tr><th>الاسم</th><th>السعر</th><th>الفئة</th><th>الاجراء</th></tr></thead><tbody id="adminProductRows"></tbody></table>
+    </div>
+
+    <div class="card">
+      <h3>ادارة المستخدمين</h3>
+      <button class="btn" onclick="loadUsers()">تحميل المستخدمين</button>
+      <table><thead><tr><th>الاسم</th><th>الإيميل</th><th>الدور</th><th>الحالة</th></tr></thead><tbody id="adminUserRows"></tbody></table>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '/api';
+    let token = localStorage.getItem('fashionhub_token');
+
+    function showAdminMessage(text, error=false) {
+      const el = document.getElementById('adminMessage');
+      el.innerText = text; el.style.display='block';
+      el.style.background = error ? '#ffd9d9' : '#d9ffd9';
+      setTimeout(()=>el.style.display='none',4000);
+    }
+
+    async function authHeaders(){
+      if (!token) { window.location.href = '/'; return; }
+      return { 'Authorization': 'Bearer '+token, 'Content-Type':'application/json' };
+    }
+
+    async function importProduct(){
+      const url = document.getElementById('importUrl').value;
+      const category = document.getElementById('importCategory').value;
+      if (!url) { showAdminMessage('حط رابط أول', true); return; }
+      const res = await fetch(`${API_BASE}/admin/import`, {
+        method:'POST',
+        headers: await authHeaders(),
+        body: JSON.stringify({url,category})
+      });
+      const data = await res.json();
+      if (!res.ok) { showAdminMessage(data.message || 'فشل', true); return; }
+      showAdminMessage('تم الاستيراد: '+data.product.name);
+      loadProducts();
+    }
+
+    async function loadProducts(){
+      const res = await fetch(`${API_BASE}/products`);
+      const data = await res.json();
+      const tbody = document.getElementById('adminProductRows');
+      tbody.innerHTML='';
+      data.items.forEach(prod=>{
+        const row=document.createElement('tr');
+        row.innerHTML=`<td>${prod.name}</td><td>${prod.price}</td><td>${prod.category}</td><td><button class='btn' onclick='deleteProduct("${prod.id}")'>حذف</button></td>`;
+        tbody.appendChild(row);
+      });
+    }
+
+    async function deleteProduct(id){
+      const res = await fetch(`${API_BASE}/products/${id}`, { method:'DELETE', headers: await authHeaders() });
+      if (res.ok) { showAdminMessage('تم الحذف'); loadProducts(); } else { showAdminMessage('فشل الحذف', true); }
+    }
+
+    async function loadUsers(){
+      const res = await fetch(`${API_BASE}/users`, { headers: await authHeaders() });
+      const data = await res.json();
+      if (!res.ok) { showAdminMessage(data.message || 'خطأ', true); return; }
+      const tbody = document.getElementById('adminUserRows');
+      tbody.innerHTML='';
+      data.forEach(u=>{
+        const row=document.createElement('tr');
+        row.innerHTML=`<td>${u.name}</td><td>${u.email}</td><td>${u.role}</td><td>${u.active?'نشط':'معلق'}</td>`;
+        tbody.appendChild(row);
+      });
+    }
+
+    function logout(){ localStorage.removeItem('fashionhub_token'); token=null; window.location.href='/'; }
+
+    window.onload = ()=>{
+      if (!token) {
+        showAdminMessage('يجب تسجيل الدخول أولا في الصفحة الرئيسية', true);
+      }
+      loadProducts(); loadUsers();
+    };
+  </script>
+</body>
+</html>
