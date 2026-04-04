@@ -10,7 +10,9 @@
     "frontend:install": "cd frontend && npm install",
     "frontend:dev": "cd frontend && npm run dev",
     "frontend:build": "cd frontend && npm run build",
-    "start": "echo Use npm run backend:start and npm run frontend:dev"
+    "start": "echo Use npm run backend:start and npm run frontend:dev",
+    "build": "cd frontend && npm install && npm run build",
+    "vercel-build": "cd frontend && npm install && npm run build"
   },
   "dependencies": {},
   "devDependencies": {},
