@@ -1,10 +1,22 @@
 # 🛍️ FashionHub — Firebase Edition
 
-متجر إلكتروني كامل مبني على **Firebase** (Auth + Firestore + Storage).
+متجر إلكتروني كامل مبني على **Firebase** (Auth + Firestore + Storage) و **React + Vite**.
 
 ---
 
-## 🏗️ المعمارية الجديدة
+## ✨ المميزات
+
+- 🔐 نظام تسجيل دخول وإنشاء حسابات
+- 👤 لوحة تحكم للمسؤول (Admin Dashboard)
+- 🛒 سلة تسوق تفاعلية
+- 📦 إدارة المنتجات والفئات
+- 📸 رفع الصور عبر Firebase Storage
+- 📱 تصميم متجاوب لجميع الأجهزة
+- 🔥 بدون باك إند - Firebase يتولى كل شيء
+
+---
+
+## 🏗️ البنية التقنية
 
 ```
 Frontend (React + Vite)
@@ -13,186 +25,145 @@ Frontend (React + Vite)
   Firebase SDK
   ┌──────────────┬──────────────┬─────────────────┐
   │ Firebase Auth│  Firestore   │ Firebase Storage │
-  │  (تسجيل/دخول)│  (قاعدة بيانات)│   (الصور)       │
+  │  (المصادقة)  │ (قاعدة البيانات)│   (الصور)       │
   └──────────────┴──────────────┴─────────────────┘
 ```
 
-> **لا يوجد باك اند** — Firebase يتولى كل شيء!
-
 ---
 
-## ⚙️ إعداد Firebase (خطوات إلزامية)
+## 🚀 البدء السريع
 
-### 1. إنشاء مشروع Firebase
-1. اذهب إلى [Firebase Console](https://console.firebase.google.com)
-2. اضغط **Add project** → سمّه `fashion-hub`
-3. فعّل **Google Analytics** (اختياري)
+### 1. المتطلبات
+- Node.js 16+
+- حساب Firebase
 
-### 2. تفعيل Authentication
-1. من القائمة الجانبية: **Build → Authentication**
-2. اضغط **Get started**
-3. اختر **Email/Password** → فعّله → Save
-
-### 3. إنشاء Firestore Database
-1. من القائمة: **Build → Firestore Database**
-2. اضغط **Create database**
-3. اختر **Start in test mode** (للتطوير)
-4. اختر المنطقة الأقرب لك (مثلاً: `europe-west1`)
-
----
-
-## 🐳 تشغيل عبر Docker (أكثر خيار شامل)
-1. تأكد أنك داخل جذر المشروع `c:\fashion-hub`.
-2. أنشئ `frontend/.env` مع قيم Firebase الصالحة.
-3. شغل:
-   ```bash
-   docker compose up --build
-   ```
-4. الواجهة ستكون على `http://localhost:5173`, الباكند على `http://localhost:4000`, وMongo على `mongodb://localhost:27017`.
-
-يمكنك إيقاف الحاويات بـ:
+### 2. التثبيت
 ```bash
-docker compose down
-```
+# استنساخ المشروع
+git clone https://github.com/YOUR_USERNAME/fashion-hub.git
+cd fashion-hub
 
----
-
-### 4. إعداد الواجهة والباكند معاً
-1. من القائمة: **Build → Firestore Database**
-2. اضغط **Create database**
-3. اختر **Start in test mode** (للتطوير)
-4. اختر المنطقة الأقرب لك (مثلاً: `europe-west1`)
-
-### 4. تفعيل Firebase Storage
-1. من القائمة: **Build → Storage**
-2. اضغط **Get started**
-3. اختر **Start in test mode**
-
-### 5. الحصول على إعدادات التطبيق
-1. من **Project Settings** (⚙️)
-2. في قسم **Your apps** اضغط **</>** لإضافة Web App
-3. سمّها `fashion-hub-web` → Register app
-4. انسخ الـ `firebaseConfig`
-
----
-
-## 🔧 إعداد المشروع
-
-### 1. إنشاء ملف `.env`
-```bash
-cp frontend/.env.example frontend/.env
-```
-ثم عدّل `frontend/.env` وضع قيم Firebase:
-
-```env
-VITE_FIREBASE_API_KEY=AIzaSy...
-VITE_FIREBASE_AUTH_DOMAIN=fashion-hub-xxx.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=fashion-hub-xxx
-VITE_FIREBASE_STORAGE_BUCKET=fashion-hub-xxx.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=123456789
-VITE_FIREBASE_APP_ID=1:123:web:abc
-VITE_ADMIN_EMAIL=admin@fashionhub.com
-```
-
-### 2. تثبيت وتشغيل
-```bash
+# تثبيت Frontend
 cd frontend
 npm install
+
+# تثبيت Backend (اختياري)
+cd ../backend
+npm install
+```
+
+### 3. إعداد Firebase
+1. أنشئ مشروع في [Firebase Console](https://console.firebase.com)
+2. فعّل Authentication (Email/Password)
+3. أنشئ Firestore Database
+4. فعّل Storage
+5. احصل على إعدادات Firebase من Project Settings
+
+### 4. إعداد متغيرات البيئة
+```bash
+# انسخ ملف المثال
+cp frontend/.env.example frontend/.env
+
+# عدّل frontend/.env وأضف قيم Firebase الخاصة بك
+```
+
+### 5. التشغيل
+```bash
+# Frontend
+cd frontend
+npm run dev
+
+# Backend (اختياري)
+cd backend
 npm run dev
 ```
 
 ---
 
-## 👤 إنشاء حساب الأدمن
+## 📁 هيكل المشروع
 
-1. شغّل التطبيق
-2. اذهب إلى **/register**
-3. سجّل بالبريد المحدد في `VITE_ADMIN_EMAIL` (افتراضياً: `admin@fashionhub.com`)
-4. سيحصل هذا المستخدم تلقائياً على دور `admin`
-5. ستظهر له صفحة **⚙️ الإدارة** في الـ nav
-
----
-
-## 📂 المجموعات في Firestore
-
-| Collection   | الغرض                    |
-|-------------|--------------------------|
-| `users`     | بيانات المستخدمين + الدور |
-| `products`  | المنتجات مع الصور         |
-| `categories`| الفئات (تُضاف تلقائياً)   |
-| `orders`    | طلبات العملاء             |
-
----
-
-## 🔐 Firestore Security Rules (للإنتاج)
-
-```javascript
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-
-    // Users: يقرأ/يكتب المستخدم نفسه فقط
-    match /users/{uid} {
-      allow read, write: if request.auth.uid == uid;
-      allow read: if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-
-    // Products: أي شخص يقرأ، الأدمن فقط يكتب
-    match /products/{id} {
-      allow read: if true;
-      allow write: if request.auth != null &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-
-    // Categories: أي شخص يقرأ، الأدمن يكتب
-    match /categories/{id} {
-      allow read: if true;
-      allow write: if request.auth != null &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-
-    // Orders: المستخدم يكتب ويقرأ طلباته، الأدمن يقرأ الكل
-    match /orders/{id} {
-      allow create: if request.auth != null;
-      allow read:   if request.auth != null &&
-        (resource.data.userId == request.auth.uid ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
-      allow update: if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-  }
-}
+```
+fashion-hub/
+├── frontend/           # تطبيق React
+│   ├── src/
+│   │   ├── App.jsx    # المكون الرئيسي
+│   │   ├── firebaseConfig.js
+│   │   └── components/
+│   ├── .env.example
+│   └── package.json
+├── backend/           # API (اختياري)
+│   ├── server.js
+│   └── package.json
+├── docs/             # التوثيق
+└── README.md
 ```
 
 ---
 
-## 🚀 النشر على Firebase Hosting
+## 🔐 الأمان
+
+⚠️ **مهم جداً:**
+- لا ترفع ملفات `.env` إلى GitHub
+- استخدم قيم وهمية في `.env.example`
+- راجع ملف [SECURITY.md](SECURITY.md) للتفاصيل
+
+---
+
+## 🌐 النشر
+
+راجع ملف [DEPLOYMENT.md](DEPLOYMENT.md) لتعليمات النشر على:
+- Vercel (Frontend)
+- Railway/Render (Backend)
+- Firebase Hosting
+
+---
+
+## 📚 التوثيق
+
+- [دليل النشر](DEPLOYMENT.md)
+- [إرشادات الأمان](SECURITY.md)
+- [معمارية المشروع](docs/architecture.md)
+- [API Documentation](docs/api-spec.md)
+
+---
+
+## 🐳 Docker
 
 ```bash
-# تثبت Firebase CLI
-npm install -g firebase-tools
+# تشغيل المشروع بالكامل
+docker-compose up -d
 
-# تسجيل الدخول
-firebase login
-
-# تهيئة المشروع
-firebase init hosting
-
-# البناء والنشر
-cd frontend && npm run build
-firebase deploy --only hosting
+# إيقاف
+docker-compose down
 ```
 
 ---
 
-## ✅ الميزات
+## 🤝 المساهمة
 
-| الميزة | Firebase |
-|--------|----------|
-| تسجيل/دخول | ✅ Firebase Auth |
-| المنتجات | ✅ Firestore |
-| الفئات | ✅ Firestore (تُضاف تلقائياً) |
-| السلة | ✅ localStorage |
-| الطلبات | ✅ Firestore |
-| رفع الصور | ✅ Firebase Storage |
-| لوحة الأدمن | ✅ |
-| بدون باك اند | ✅ |
+المساهمات مرحب بها! يرجى:
+1. Fork المشروع
+2. إنشاء branch جديد
+3. Commit التغييرات
+4. Push إلى Branch
+5. فتح Pull Request
+
+---
+
+## 📄 الترخيص
+
+هذا المشروع مرخص تحت MIT License
+
+---
+
+## 👨‍💻 المطور
+
+تم تطويره بواسطة [اسمك]
+
+---
+
+## 📞 الدعم
+
+- 📧 البريد الإلكتروني: support@fashionhub.com
+- 🐛 الإبلاغ عن مشاكل: [GitHub Issues](https://github.com/YOUR_USERNAME/fashion-hub/issues)
+
