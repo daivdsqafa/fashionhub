@@ -177,7 +177,7 @@ Value: production
    Key: VITE_API_URL
    Value: https://fashionhub-backend.onrender.com
    
-5. احذف المتغيرات القديمة (Firebase)
+5. احذف أي متغيرات قديمة غير مستخدمة
 6. اضغط "Redeploy"
 ```
 

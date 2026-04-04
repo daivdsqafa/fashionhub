@@ -29,52 +29,93 @@
 
 ## 🎯 الخطوات التالية (3 خطوات فقط!)
 
-### 1️⃣ إعداد Firebase (5 دقائق)
+### 1️⃣ إعداد MongoDB (5 دقائق)
 
+اختر أحد الخيارين:
+
+**الخيار أ: MongoDB محلي**
 ```bash
-# 1. اذهب إلى https://console.firebase.google.com
-# 2. أنشئ مشروع جديد
-# 3. فعّل:
-#    - Authentication (Email/Password)
-#    - Firestore Database
-#    - Storage
-# 4. احصل على إعدادات Firebase من Project Settings
+# تثبيت MongoDB على جهازك
+# Windows: قم بتحميل MongoDB Community Server من mongodb.com
+# Mac: brew install mongodb-community
+# Linux: sudo apt-get install mongodb
+
+# تشغيل MongoDB
+mongod
 ```
+
+**الخيار ب: MongoDB Atlas (سحابي - مجاني - موصى به)**
+1. اذهب إلى https://www.mongodb.com/cloud/atlas/register
+2. أنشئ حساب مجاني
+3. أنشئ Cluster مجاني (M0)
+4. اضغط "Connect" واختر "Connect your application"
+5. انسخ Connection String (مثل: `mongodb+srv://username:password@cluster.mongodb.net/fashionhub`)
 
 ### 2️⃣ إعداد المشروع محلياً (دقيقتان)
 
+**إعداد Backend:**
 ```bash
-# نسخ ملف البيئة
+# انسخ ملف المتغيرات البيئية
+cp backend/.env.example backend/.env
+
+# عدّل backend/.env وأضف:
+# MONGODB_URI=mongodb://localhost:27017/fashionhub  (للمحلي)
+# أو
+# MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/fashionhub  (لـ Atlas)
+# JWT_SECRET=your-secret-key-here  (أي نص عشوائي طويل)
+# PORT=4000
+
+# تثبيت التبعيات وتشغيل Backend
+cd backend
+npm install
+npm run dev
+```
+
+**إعداد Frontend (في terminal جديد):**
+```bash
+# انسخ ملف المتغيرات البيئية
 cp frontend/.env.example frontend/.env
 
-# افتح frontend/.env وأضف مفاتيح Firebase الحقيقية
-# VITE_FIREBASE_API_KEY=your-key-here
-# VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
-# ... إلخ
+# عدّل frontend/.env وأضف:
+# VITE_API_URL=http://localhost:4000
 
-# تثبيت وتشغيل
+# تثبيت التبعيات وتشغيل Frontend
 cd frontend
 npm install
 npm run dev
 ```
 
+الآن افتح المتصفح على: http://localhost:5173
+
 ### 3️⃣ رفع ونشر (5 دقائق)
 
+**رفع على GitHub:**
 ```bash
-# رفع على GitHub
 git add .
 git commit -m "مشروع FashionHub - جاهز للإنتاج"
 git remote add origin https://github.com/YOUR_USERNAME/fashion-hub.git
 git branch -M main
 git push -u origin main
-
-# نشر على Vercel
-# 1. اذهب إلى vercel.com
-# 2. Import Project من GitHub
-# 3. اختر مجلد frontend
-# 4. أضف متغيرات البيئة (نفس قيم .env)
-# 5. Deploy
 ```
+
+**نشر Frontend على Vercel:**
+1. اذهب إلى https://vercel.com
+2. Import Project من GitHub
+3. اختر مجلد `frontend` كـ Root Directory
+4. أضف متغيرات البيئة:
+   - `VITE_API_URL` = عنوان Backend المنشور (من الخطوة التالية)
+5. Deploy
+
+**نشر Backend على Render/Railway:**
+1. اذهب إلى https://render.com أو https://railway.app
+2. أنشئ Web Service جديد
+3. اربطه بـ GitHub repository
+4. اختر مجلد `backend`
+5. أضف متغيرات البيئة:
+   - `MONGODB_URI` = Connection String من MongoDB Atlas
+   - `JWT_SECRET` = نفس القيمة المستخدمة محلياً
+   - `PORT` = 4000
+6. Deploy
 
 ---
 
@@ -92,15 +133,26 @@ git push -u origin main
 
 ## ⚠️ ملاحظات مهمة
 
+### المتغيرات البيئية المطلوبة:
+
+**Backend (`backend/.env`):**
+- `MONGODB_URI` - رابط الاتصال بقاعدة بيانات MongoDB
+- `JWT_SECRET` - مفتاح سري للمصادقة (استخدم نص عشوائي طويل)
+- `PORT` - منفذ الخادم (افتراضي: 4000)
+
+**Frontend (`frontend/.env`):**
+- `VITE_API_URL` - عنوان Backend API (مثل: http://localhost:4000)
+
 ### ✅ افعل:
-- استخدم مفاتيح Firebase حقيقية في `.env`
-- احتفظ بنسخة احتياطية من المفاتيح
+- استخدم `MONGODB_URI` حقيقي من MongoDB Atlas أو MongoDB محلي
+- أنشئ `JWT_SECRET` قوي وعشوائي (مثل: استخدم `openssl rand -base64 32`)
+- احتفظ بنسخة احتياطية من متغيرات البيئة
 - اتبع إرشادات الأمان في `SECURITY.md`
 
 ### ❌ لا تفعل:
-- لا ترفع ملف `.env` إلى GitHub
-- لا تشارك مفاتيح Firebase علناً
-- لا تستخدم test mode في الإنتاج
+- لا ترفع ملفات `.env` إلى GitHub
+- لا تشارك `JWT_SECRET` أو `MONGODB_URI` علناً
+- لا تستخدم قيم افتراضية في الإنتاج
 
 ---
 
@@ -120,8 +172,21 @@ git push -u origin main
 
 ### اختبار محلي:
 ```bash
+# تشغيل Backend
+cd backend && npm run dev
+# Backend يعمل على: http://localhost:4000
+
+# تشغيل Frontend (في terminal جديد)
 cd frontend && npm run dev
-# افتح http://localhost:5173
+# Frontend يعمل على: http://localhost:5173
+```
+
+### إنشاء JWT_SECRET:
+```bash
+# استخدم أحد هذه الطرق لإنشاء مفتاح عشوائي قوي:
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+# أو
+openssl rand -base64 32
 ```
 
 ### إنشاء حساب أدمن:

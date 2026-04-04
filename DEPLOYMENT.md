@@ -2,131 +2,88 @@
 
 ## 📋 المتطلبات الأساسية
 
-1. حساب Firebase
+1. حساب MongoDB Atlas (مجاني)
 2. حساب Vercel (للفرونت إند)
-3. حساب MongoDB Atlas (للباك إند - اختياري)
+3. حساب Render أو Railway (للباك إند)
 
 ---
 
-## 🔥 إعداد Firebase
+## 🍃 إعداد MongoDB Atlas
 
-### 1. إنشاء مشروع Firebase
-1. اذهب إلى [Firebase Console](https://console.firebase.com)
-2. أنشئ مشروع جديد
-3. فعّل Authentication (Email/Password)
-4. أنشئ Firestore Database
-5. فعّل Storage
+### 1. إنشاء Cluster مجاني
+1. اذهب إلى [mongodb.com/cloud/atlas](https://www.mongodb.com/cloud/atlas/register)
+2. أنشئ حساب مجاني
+3. أنشئ Cluster مجاني (M0)
+4. في Network Access: أضف `0.0.0.0/0` للسماح بكل الاتصالات
 
-### 2. احصل على إعدادات Firebase
-من Project Settings → Your apps → Web app
-انسخ القيم التالية:
-- API Key
-- Auth Domain
-- Project ID
-- Storage Bucket
-- Messaging Sender ID
-- App ID
+### 2. احصل على Connection String
+1. اضغط "Connect" على الـ Cluster
+2. اختر "Connect your application"
+3. انسخ Connection String
+4. استبدل `<password>` بكلمة السر الحقيقية
+
+مثال:
+```
+mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/
+```
 
 ---
 
-## 🌐 نشر Frontend على Vercel
+## 🖥️ نشر Backend على Render
 
-### 1. رفع المشروع على GitHub
+### 1. ارفع المشروع على GitHub
 ```bash
-cd frontend
-git init
 git add .
 git commit -m "Initial commit"
 git remote add origin YOUR_GITHUB_REPO_URL
 git push -u origin main
 ```
 
-### 2. ربط Vercel بـ GitHub
-1. اذهب إلى [vercel.com](https://vercel.com)
-2. Import Project من GitHub
-3. اختر مجلد `frontend`
+### 2. إنشاء Web Service في Render
+1. اذهب إلى [render.com](https://render.com)
+2. New → Web Service
+3. Connect GitHub Repository
+4. Root Directory: `backend`
+5. Build Command: `npm install`
+6. Start Command: `npm start`
 
-### 3. إضافة متغيرات البيئة في Vercel
-في Settings → Environment Variables أضف:
+### 3. إضافة متغيرات البيئة في Render
 ```
-VITE_FIREBASE_API_KEY=your-api-key
-VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=your-project-id
-VITE_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
-VITE_FIREBASE_APP_ID=your-app-id
-VITE_ADMIN_EMAIL=admin@fashionhub.com
+MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/
+MONGODB_DB=fashion-hub
+JWT_SECRET=your-strong-secret-key-here
+PORT=4000
+NODE_ENV=production
 ```
 
 ### 4. Deploy
-اضغط Deploy وانتظر اكتمال البناء
+اضغط "Create Web Service" وانتظر اكتمال البناء.
+احصل على رابط الباك إند (مثال: `https://fashionhub-backend.onrender.com`)
 
 ---
 
-## 🖥️ نشر Backend (اختياري)
+## 🌐 نشر Frontend على Vercel
 
-### الخيار 1: Vercel
-```bash
-cd backend
-vercel
+### 1. ربط Vercel بـ GitHub
+1. اذهب إلى [vercel.com](https://vercel.com)
+2. Import Project من GitHub
+3. Root Directory: `frontend`
+
+### 2. إضافة متغيرات البيئة في Vercel
+في Settings → Environment Variables أضف:
+```
+VITE_API_URL=https://fashionhub-backend.onrender.com
 ```
 
-### الخيار 2: Railway/Render
-1. ارفع مجلد backend على GitHub
-2. اربطه بـ Railway أو Render
-3. أضف متغيرات البيئة:
-```
-MONGODB_URI=your-mongodb-connection-string
-JWT_SECRET=your-strong-secret-key
-PORT=4000
-```
+### 3. Deploy
+اضغط Deploy وانتظر اكتمال البناء.
 
-### الخيار 3: Docker
+---
+
+## 🐳 النشر بـ Docker (محلي أو سيرفر)
+
 ```bash
 docker-compose up -d
-```
-
----
-
-## ⚙️ إعداد قواعد الأمان في Firebase
-
-### Firestore Rules
-```javascript
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{uid} {
-      allow read, write: if request.auth.uid == uid;
-      allow read: if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-    
-    match /products/{id} {
-      allow read: if true;
-      allow write: if request.auth != null && 
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-    
-    match /orders/{id} {
-      allow create: if request.auth != null;
-      allow read: if request.auth != null && 
-        (resource.data.userId == request.auth.uid || 
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
-    }
-  }
-}
-```
-
-### Storage Rules
-```javascript
-rules_version = '2';
-service firebase.storage {
-  match /b/{bucket}/o {
-    match /products/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth != null;
-    }
-  }
-}
 ```
 
 ---
@@ -134,7 +91,7 @@ service firebase.storage {
 ## ✅ التحقق من النشر
 
 1. افتح رابط Vercel الخاص بك
-2. سجل حساب جديد بالبريد المحدد في `VITE_ADMIN_EMAIL`
+2. سجل حساب جديد بالبريد: `admin@fashionhub.com`
 3. تحقق من ظهور لوحة الإدارة
 4. جرب إضافة منتج جديد
 5. تحقق من عمل السلة والطلبات
@@ -144,7 +101,7 @@ service firebase.storage {
 ## 🔒 ملاحظات أمنية مهمة
 
 ⚠️ **لا تشارك أبداً:**
-- مفاتيح Firebase الحقيقية في الكود
+- MONGODB_URI (يحتوي على كلمة السر)
 - JWT_SECRET
 - كلمات المرور
 - ملفات .env
@@ -152,13 +109,12 @@ service firebase.storage {
 ✅ **استخدم دائماً:**
 - ملفات .env.example بقيم وهمية
 - متغيرات البيئة في منصات النشر
-- قواعد الأمان في Firebase
 
 ---
 
 ## 📞 الدعم
 
 إذا واجهت مشاكل:
-1. تحقق من logs في Vercel Dashboard
-2. تحقق من Firebase Console
-3. راجع ملف README.md
+1. تحقق من logs في Render Dashboard
+2. تحقق من Vercel Logs
+3. راجع ملف [دليل_الإعداد.md](دليل_الإعداد.md)

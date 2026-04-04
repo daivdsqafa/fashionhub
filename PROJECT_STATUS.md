@@ -3,7 +3,7 @@
 ## ✅ المشاكل التي تم حلها
 
 ### 1. 🔒 الأمان
-- ✅ إزالة مفاتيح Firebase الحقيقية من جميع الملفات
+- ✅ إزالة جميع البيانات الحساسة من جميع الملفات
 - ✅ تنظيف ملف `.env.example` ووضع قيم وهمية
 - ✅ إضافة ملف `SECURITY.md` مع إرشادات الأمان
 - ✅ تحديث `.gitignore` لحماية الملفات الحساسة
@@ -43,7 +43,6 @@
 يمكن نشره على:
 - Vercel (Frontend)
 - Railway/Render (Backend)
-- Firebase Hosting
 
 ## 📋 الخطوات التالية
 
@@ -57,7 +56,7 @@ git push -u origin main
 
 ### 2. نشر Frontend على Vercel
 - استورد المشروع من GitHub
-- أضف متغيرات البيئة (Firebase keys)
+- أضف متغير البيئة: `VITE_API_URL` = رابط Backend
 - Deploy
 
 ### 3. نشر Backend (اختياري)
@@ -68,15 +67,19 @@ git push -u origin main
 ## 🔍 ملاحظات مهمة
 
 ### ⚠️ قبل النشر
-1. أنشئ مشروع Firebase جديد
-2. احصل على مفاتيح Firebase الخاصة بك
-3. أضفها في Vercel Environment Variables
-4. لا ترفع ملفات .env إلى GitHub أبداً
+1. تأكد من تشغيل Backend (MongoDB + Express)
+2. احصل على رابط MongoDB Atlas (`MONGODB_URI`)
+3. أضف متغيرات Backend في Render/Railway:
+   - `MONGODB_URI` - رابط قاعدة البيانات
+   - `JWT_SECRET` - مفتاح سري للمصادقة
+   - `PORT` - منفذ الخادم (اختياري)
+4. أضف `VITE_API_URL` في Vercel
+5. لا ترفع ملفات .env إلى GitHub أبداً
 
 ### 🔐 الأمان
-- جميع المفاتيح الحساسة تم إزالتها
+- جميع البيانات الحساسة تم إزالتها
 - ملفات .env محمية في .gitignore
-- يجب استخدام متغيرات بيئة حقيقية في الإنتاج
+- يجب استخدام متغيرات بيئة حقيقية في الإنتاج (MONGODB_URI, JWT_SECRET)
 
 ## 📞 الدعم
 

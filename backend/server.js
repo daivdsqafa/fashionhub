@@ -11,6 +11,8 @@ import { MongoClient, ObjectId } from 'mongodb';
 import { v4 as uuidv4 } from 'uuid';
 import cors from 'cors';
 import multer from 'multer';
+import rateLimit from 'express-rate-limit';
+import 'express-async-errors';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,8 +28,23 @@ if (!JWT_SECRET) {
   process.exit(1);
 }
 
-// ── Middleware ──────────────────────────────────────────────
-app.use(cors());
+// ── CORS ────────────────────────────────────────────────────
+const ALLOWED_ORIGINS = [
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'http://localhost:80',
+  process.env.FRONTEND_URL,
+].filter(Boolean);
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || ALLOWED_ORIGINS.includes(origin)) return callback(null, true);
+    callback(new Error('Not allowed by CORS'));
+  },
+  credentials: true
+}));
+
+// ── Middleware ───────────────────────────────────────────────
 app.use(express.json());
 app.use('/public', express.static(path.join(__dirname, 'public')));
 
@@ -75,7 +92,8 @@ async function initDB() {
   // Seed admin
   const adminExists = await usersCollection.findOne({ email: 'admin@fashionhub.com' });
   if (!adminExists) {
-    const passwordHash = await bcrypt.hash('Admin123!@#', 10);
+    const adminPassword = process.env.ADMIN_PASSWORD || 'Admin123!@#';
+    const passwordHash = await bcrypt.hash(adminPassword, 10);
     await usersCollection.insertOne({
       name: 'Admin',
       email: 'admin@fashionhub.com',
@@ -181,7 +199,15 @@ app.post('/api/auth/register', async (req, res) => {
   res.json({ token, user });
 });
 
-app.post('/api/auth/login', async (req, res) => {
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: { message: 'محاولات كثيرة، انتظر 15 دقيقة' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+app.post('/api/auth/login', loginLimiter, async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password)
     return res.status(400).json({ message: 'email/password مطلوبان' });
@@ -285,8 +311,8 @@ app.put('/api/products/:id', authMiddleware, adminMiddleware, async (req, res) =
     { returnDocument: 'after' }
   );
 
-  if (!result?.value) return res.status(404).json({ message: 'المنتج غير موجود' });
-  res.json(mapProduct(result.value));
+  if (!result) return res.status(404).json({ message: 'المنتج غير موجود' });
+  res.json(mapProduct(result));
 });
 
 app.delete('/api/products/:id', authMiddleware, adminMiddleware, async (req, res) => {
@@ -331,8 +357,8 @@ app.put('/api/users/:id', authMiddleware, adminMiddleware, async (req, res) => {
     { $set: update },
     { returnDocument: 'after' }
   );
-  if (!result?.value) return res.status(404).json({ message: 'المستخدم غير موجود' });
-  res.json(mapUser(result.value));
+  if (!result) return res.status(404).json({ message: 'المستخدم غير موجود' });
+  res.json(mapUser(result));
 });
 
 // ════════════════════════════════════════════════════════════
@@ -379,8 +405,8 @@ app.put('/api/orders/:id/status', authMiddleware, adminMiddleware, async (req, r
     { $set: { status, updatedAt: new Date() } },
     { returnDocument: 'after' }
   );
-  if (!result?.value) return res.status(404).json({ message: 'الطلب غير موجود' });
-  res.json(mapOrder(result.value));
+  if (!result) return res.status(404).json({ message: 'الطلب غير موجود' });
+  res.json(mapOrder(result));
 });
 
 // ════════════════════════════════════════════════════════════
@@ -453,10 +479,22 @@ app.post('/api/admin/import', authMiddleware, adminMiddleware, async (req, res) 
   }
 });
 
-// ════════════════════════════════════════════════════════════
-// START
-// ════════════════════════════════════════════════════════════
-app.listen(PORT, async () => {
-  await initDB();
-  console.log(`🚀 FashionHub backend → http://localhost:${PORT}`);
+// ── Global Error Handler ────────────────────────────────────
+app.use((err, req, res, _next) => {
+  console.error('Server error:', err.message);
+  res.status(500).json({ message: 'خطأ في الخادم', error: err.message });
 });
+
+// ════════════════════════════════════════════════════════════
+// START — DB first, then listen
+// ════════════════════════════════════════════════════════════
+initDB()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`🚀 FashionHub backend → http://localhost:${PORT}`);
+    });
+  })
+  .catch(err => {
+    console.error('❌ Failed to connect to MongoDB:', err.message);
+    process.exit(1);
+  });

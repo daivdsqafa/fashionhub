@@ -1,18 +1,17 @@
-# 🛍️ FashionHub — Firebase Edition
+# 🛍️ FashionHub - متجر إلكتروني
 
-متجر إلكتروني كامل مبني على **Firebase** (Auth + Firestore + Storage) و **React + Vite**.
+متجر إلكتروني كامل مبني على **Node.js + Express + MongoDB** (باك إند) و **React + Vite** (فرونت إند).
 
 ---
 
 ## ✨ المميزات
 
-- 🔐 نظام تسجيل دخول وإنشاء حسابات
+- 🔐 نظام تسجيل دخول وإنشاء حسابات (JWT Authentication)
 - 👤 لوحة تحكم للمسؤول (Admin Dashboard)
 - 🛒 سلة تسوق تفاعلية
 - 📦 إدارة المنتجات والفئات
-- 📸 رفع الصور عبر Firebase Storage
+- 📸 رفع الصور عبر Backend (Multer)
 - 📱 تصميم متجاوب لجميع الأجهزة
-- 🔥 بدون باك إند - Firebase يتولى كل شيء
 
 ---
 
@@ -22,11 +21,10 @@
 Frontend (React + Vite)
        │
        ▼
-  Firebase SDK
-  ┌──────────────┬──────────────┬─────────────────┐
-  │ Firebase Auth│  Firestore   │ Firebase Storage │
-  │  (المصادقة)  │ (قاعدة البيانات)│   (الصور)       │
-  └──────────────┴──────────────┴─────────────────┘
+Backend API (Express + Node.js)
+       │
+       ▼
+    MongoDB
 ```
 
 ---
@@ -35,7 +33,7 @@ Frontend (React + Vite)
 
 ### 1. المتطلبات
 - Node.js 16+
-- حساب Firebase
+- MongoDB (محلي أو Atlas)
 
 ### 2. التثبيت
 ```bash
@@ -43,38 +41,44 @@ Frontend (React + Vite)
 git clone https://github.com/YOUR_USERNAME/fashion-hub.git
 cd fashion-hub
 
-# تثبيت Frontend
-cd frontend
+# تثبيت Backend
+cd backend
 npm install
 
-# تثبيت Backend (اختياري)
-cd ../backend
+# تثبيت Frontend
+cd ../frontend
 npm install
 ```
 
-### 3. إعداد Firebase
-1. أنشئ مشروع في [Firebase Console](https://console.firebase.com)
-2. فعّل Authentication (Email/Password)
-3. أنشئ Firestore Database
-4. فعّل Storage
-5. احصل على إعدادات Firebase من Project Settings
+### 3. إعداد MongoDB
+#### الخيار أ: MongoDB محلي
+```bash
+mongod
+```
+#### الخيار ب: MongoDB Atlas (مجاني)
+1. اذهب إلى [mongodb.com/cloud/atlas](https://www.mongodb.com/cloud/atlas/register)
+2. أنشئ Cluster مجاني
+3. احصل على Connection String
 
 ### 4. إعداد متغيرات البيئة
 ```bash
-# انسخ ملف المثال
-cp frontend/.env.example frontend/.env
+# Backend
+cp backend/.env.example backend/.env
+# عدّل backend/.env وأضف MONGODB_URI و JWT_SECRET
 
-# عدّل frontend/.env وأضف قيم Firebase الخاصة بك
+# Frontend
+cp frontend/.env.example frontend/.env
+# عدّل frontend/.env وأضف VITE_API_URL=http://localhost:4000
 ```
 
 ### 5. التشغيل
 ```bash
-# Frontend
-cd frontend
+# Backend (في نافذة terminal)
+cd backend
 npm run dev
 
-# Backend (اختياري)
-cd backend
+# Frontend (في نافذة terminal أخرى)
+cd frontend
 npm run dev
 ```
 
@@ -87,12 +91,12 @@ fashion-hub/
 ├── frontend/           # تطبيق React
 │   ├── src/
 │   │   ├── App.jsx    # المكون الرئيسي
-│   │   ├── firebaseConfig.js
 │   │   └── components/
 │   ├── .env.example
 │   └── package.json
-├── backend/           # API (اختياري)
+├── backend/           # API Server
 │   ├── server.js
+│   ├── .env.example
 │   └── package.json
 ├── docs/             # التوثيق
 └── README.md
@@ -113,8 +117,7 @@ fashion-hub/
 
 راجع ملف [DEPLOYMENT.md](DEPLOYMENT.md) لتعليمات النشر على:
 - Vercel (Frontend)
-- Railway/Render (Backend)
-- Firebase Hosting
+- Render/Railway (Backend)
 
 ---
 
@@ -124,6 +127,7 @@ fashion-hub/
 - [إرشادات الأمان](SECURITY.md)
 - [معمارية المشروع](docs/architecture.md)
 - [API Documentation](docs/api-spec.md)
+- [دليل الإعداد](دليل_الإعداد.md)
 
 ---
 

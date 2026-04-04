@@ -6,19 +6,19 @@
 
 #### المشاكل السابقة:
 - ملفات App.jsx متعددة ومتضاربة (App.jsx, App-fixed.jsx)
-- مراجع Firebase خاطئة (firebaseConfig-original, firebaseConfig-safe)
+- مراجع خاطئة ومتضاربة في الكود
 - كود غير مكتمل ومكسور
 - معظم الصفحات "Coming Soon"
 
 #### الحل:
 ✅ إعادة بناء App.jsx بالكامل من الصفر
 ✅ حذف جميع الملفات المكررة والمتضاربة
-✅ استخدام firebaseConfig.js الصحيح فقط
+✅ ربط Frontend بـ Backend API عبر VITE_API_URL
 ✅ تطبيق كامل وجاهز 100%
 
 ### 2. 🔒 الأمان
 
-✅ إزالة جميع مفاتيح Firebase الحقيقية من الكود
+✅ إزالة جميع البيانات الحساسة من الكود
 ✅ تنظيف ملفات .env.example
 ✅ إضافة ملفات SECURITY.md و DEPLOYMENT.md
 ✅ تحديث .gitignore لحماية الملفات الحساسة
@@ -41,13 +41,21 @@
 - ✅ تسجيل الدخول (Login) - الدخول للحساب
 - ✅ لوحة الإدارة (Admin) - إدارة كاملة للمنتجات والطلبات
 
+#### البنية التقنية:
+- ✅ **Backend**: Express API + MongoDB + JWT Authentication
+- ✅ **Frontend**: React + Vite
+- ✅ **قاعدة البيانات**: MongoDB (محلي أو Atlas)
+- ✅ **المصادقة**: JWT (JSON Web Tokens)
+- ✅ **رفع الصور**: Local Server Storage (Multer)
+- ✅ **إدارة الحالة**: React Hooks + localStorage
+
 #### الوظائف:
-- ✅ نظام مصادقة كامل مع Firebase Auth
-- ✅ إدارة المنتجات (إضافة، حذف، عرض)
+- ✅ نظام مصادقة كامل مع JWT Authentication
+- ✅ إدارة المنتجات مع MongoDB (إضافة، حذف، عرض)
 - ✅ إدارة الفئات
 - ✅ سلة تسوق تفاعلية (localStorage)
 - ✅ نظام الطلبات مع حالات متعددة
-- ✅ رفع الصور إلى Firebase Storage
+- ✅ رفع الصور على الخادم المحلي (Multer)
 - ✅ لوحة تحكم للمسؤول
 - ✅ نظام إشعارات (Toast)
 - ✅ تصميم متجاوب بالكامل
@@ -62,7 +70,6 @@ fashion-hub/
 │   ├── src/
 │   │   ├── App.jsx              ✅ جديد - تطبيق كامل
 │   │   ├── main.jsx             ✅ محدث
-│   │   ├── firebaseConfig.js    ✅ الوحيد المستخدم
 │   │   ├── utils.js             ✅ دوال مساعدة
 │   │   ├── index.css            ✅ تصميم كامل
 │   │   └── components/
@@ -85,23 +92,27 @@ fashion-hub/
 
 ## 🚀 كيفية الاستخدام
 
-### 1. إعداد Firebase
+### 1. إعداد MongoDB
 
 ```bash
-# 1. أنشئ مشروع Firebase جديد
-# 2. فعّل Authentication (Email/Password)
-# 3. أنشئ Firestore Database
-# 4. فعّل Storage
-# 5. احصل على إعدادات Firebase
+# الخيار أ: MongoDB محلي
+mongod
+
+# الخيار ب: MongoDB Atlas (مجاني)
+# اذهب إلى https://www.mongodb.com/cloud/atlas/register
+# أنشئ Cluster مجاني واحصل على Connection String
 ```
 
 ### 2. إعداد المشروع
 
 ```bash
-# نسخ ملف البيئة
-cp frontend/.env.example frontend/.env
+# نسخ ملف البيئة للـ Backend
+cp backend/.env.example backend/.env
+# عدّل backend/.env وأضف MONGODB_URI و JWT_SECRET
 
-# عدّل frontend/.env وأضف مفاتيح Firebase الحقيقية
+# نسخ ملف البيئة للـ Frontend
+cp frontend/.env.example frontend/.env
+# عدّل frontend/.env وأضف VITE_API_URL=http://localhost:4000
 ```
 
 ### 3. التشغيل المحلي
@@ -133,7 +144,7 @@ git push -u origin main
 1. اذهب إلى [vercel.com](https://vercel.com)
 2. Import Project من GitHub
 3. اختر مجلد `frontend`
-4. أضف متغيرات البيئة (مفاتيح Firebase)
+4. أضف متغيرات البيئة (`VITE_API_URL` = رابط Backend)
 5. Deploy
 
 ---
@@ -148,12 +159,12 @@ git push -u origin main
 
 ### الوظائف
 - [x] جميع الصفحات تعمل
-- [x] Firebase متصل بشكل صحيح
-- [x] نظام المصادقة يعمل
-- [x] إدارة المنتجات تعمل
+- [x] Backend API متصل بشكل صحيح
+- [x] نظام JWT Authentication يعمل
+- [x] إدارة المنتجات مع MongoDB تعمل
 - [x] السلة والطلبات تعمل
 - [x] لوحة الإدارة تعمل
-- [x] رفع الصور يعمل
+- [x] رفع الصور على الخادم المحلي (Multer) يعمل
 
 ### التوثيق
 - [x] README محدث

@@ -9,9 +9,8 @@
 ## تدفق البيانات
 - الواجهة تستدعي `API` عبر `/api` (محلياً مدعوم بالـ Proxy)
 - تسجيل دخول يعتمد JWT
-- مستودع البيانات حاليا `lowdb` (JSON) 
+- **قاعدة البيانات**: MongoDB (عبر `MongoClient`)، تدعم التشغيل المحلي أو السحابي عبر MongoDB Atlas.
 
 ## توسع مستقبلي
-- استبدال `lowdb` بـ PostgreSQL أو MongoDB
 - إضافة `orders`, `shipping`, `payment`
 - التحويل إلى microservices لو آلاف المنتجات
